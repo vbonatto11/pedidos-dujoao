@@ -77,8 +77,6 @@ var CATALOGO_INICIAL = [
   ['vulcao-cheddar', 'Linguiça Vulcão', 'Linguiça Vulcão Cheddar', 'Cheddar', 'Cheddar, azeitona, pimenta biquinho e queijo coalho', 49.9, 'un', true],
   ['vulcao-nozes', 'Linguiça Vulcão', 'Linguiça Vulcão Nozes', 'Nozes', 'Cream cheese, nozes e provolone', 49.9, 'un', true],
   ['vulcao-romeu-julieta', 'Linguiça Vulcão', 'Linguiça Vulcão Romeu e Julieta', 'Romeu e Julieta', 'Mussarela, parmesão e goiabada', 49.9, 'un', true],
-  ['vulcao-gorgonzola', 'Linguiça Vulcão', 'Linguiça Vulcão Gorgonzola', 'Gorgonzola', 'Mussarela, palmito e gorgonzola', 49.9, 'un', true],
-  ['vulcao-burrata', 'Linguiça Vulcão', 'Linguiça Vulcão Burrata', 'Burrata', 'Mussarela, alho frito, tomate seco e manjericão', 49.9, 'un', true],
   ['porchetta-400', 'Congelados', 'Porchetta 400 g', 'Porchetta', 'Peça com 400 g (R$ 75,00 o kg)', 30, 'un', true],
   ['hamburguer-provolone', 'Congelados', 'Hambúrguer suíno recheado com provolone 600 g', 'Hambúrguer suíno recheado com provolone', '600 g, 3 unidades', 22, 'un', true],
   ['codeguim-500', 'Congelados', 'Codeguim 500 g', '', '', 17, 'un', true],
@@ -193,6 +191,7 @@ function doPost(e) {
       case 'loja':
       case 'novaRodada':
       case 'salvarProdutos':
+      case 'novoProduto':
       case 'peso':
         var auth = autenticar_(d.token);
         if (!auth.ok) return json_(auth);
@@ -200,6 +199,7 @@ function doPost(e) {
         if (d.acao === 'marcar') return json_(marcar_(d));
         if (d.acao === 'loja') return json_(configurarLoja_(d));
         if (d.acao === 'salvarProdutos') return json_(salvarProdutos_(d));
+        if (d.acao === 'novoProduto') return json_(novoProduto_(d));
         if (d.acao === 'peso') return json_(salvarPeso_(d));
         return json_(novaRodada_());
       default:
@@ -632,6 +632,92 @@ function salvarProdutos_(d) {
     soltar_(lock);
   }
   return { ok: true, naoAchados: naoAchados, catalogo: lerCatalogo_() };
+}
+
+/**
+ * Adiciona um produto pela aba Produtos do painel. A linha entra logo depois dos outros
+ * produtos da mesma categoria (ou no fim, se a categoria for nova), já à venda.
+ * O ID é criado pelo nome: segue o começo dos IDs da categoria (ex.: "vulcao-gorgonzola").
+ */
+function novoProduto_(d) {
+  var p = d.produto || {};
+  var categoria = limparTexto_(p.categoria, 40, false);
+  var nome = limparTexto_(p.nome, 80, false);
+  var curto = limparTexto_(p.curto, 60, false);
+  var detalhe = limparTexto_(p.detalhe, 160, false);
+  var preco = numero_(p.preco);
+  var unidade = p.unidade === 'kg' ? 'kg' : 'un';
+  if (categoria.length < 2) return { ok: false, codigo: 'validacao', erro: 'Escolha a categoria.' };
+  if (nome.length < 2) return { ok: false, codigo: 'validacao', erro: 'Escreva o nome do produto.' };
+  if (!isFinite(preco) || preco <= 0 || preco > 100000) return { ok: false, codigo: 'validacao', erro: 'Confira o preço. Exemplo: 49,90' };
+  preco = Math.round(preco * 100) / 100;
+
+  var erro = null;
+  var id = '';
+  var lock = travar_(20000);
+  try {
+    var t = aba_(ABA.PRODUTOS, CAMPOS.PRODUTOS);
+    var c = t.col;
+    var vals = linhasDados_(t);
+    var existentes = {};
+    var idsCategoria = [];
+    var ultimaDaCategoria = -1;
+    for (var i = 0; i < vals.length; i++) {
+      var r = vals[i];
+      var rid = String(r[c.id] || '').trim();
+      if (rid) existentes[rid] = true;
+      if (rid && chavePessoa_(r[c.produto]) === chavePessoa_(nome)) {
+        erro = { ok: false, codigo: 'duplicado', erro: 'Já existe um produto com esse nome.' };
+        break;
+      }
+      if (chavePessoa_(r[c.categoria]) === chavePessoa_(categoria)) {
+        ultimaDaCategoria = i;
+        if (rid) idsCategoria.push(rid);
+        categoria = String(r[c.categoria]).trim(); // mesma grafia da planilha
+      }
+    }
+    if (!erro) {
+      id = novoIdProduto_(curto || nome, idsCategoria, existentes);
+      var linhaNova = linhaPorCampos_(t, {
+        id: texto_(id), categoria: texto_(categoria), produto: texto_(nome), curto: texto_(curto),
+        detalhe: texto_(detalhe), preco: preco, unidade: unidade, disponivel: true
+      });
+      var ultima = t.sh.getLastRow();
+      var linha;
+      if (ultimaDaCategoria >= 0 && ultimaDaCategoria + 2 < ultima) {
+        linha = ultimaDaCategoria + 3;
+        t.sh.insertRowAfter(ultimaDaCategoria + 2);
+      } else {
+        linha = ultima + 1;
+        garantirLinhas_(t.sh, linha);
+      }
+      t.sh.getRange(linha, 1, 1, linhaNova.length).setValues([linhaNova]);
+      t.sh.getRange(linha, c.preco + 1).setNumberFormat('"R$" #,##0.00');
+      var cel = t.sh.getRange(linha, c.disponivel + 1);
+      cel.insertCheckboxes();
+      cel.setValue(true);
+      SpreadsheetApp.flush();
+    }
+  } finally {
+    soltar_(lock);
+  }
+  if (erro) return erro;
+  return { ok: true, id: id, catalogo: lerCatalogo_() };
+}
+
+/** ID curto e único: "Gorgonzola" na categoria dos "vulcao-..." vira "vulcao-gorgonzola". */
+function novoIdProduto_(texto, idsCategoria, existentes) {
+  var base = String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '') || 'produto';
+  if (idsCategoria.length >= 2) {
+    var prefixo = idsCategoria[0].split('-')[0];
+    var todos = idsCategoria.every(function (x) { return x.indexOf('-') > 0 && x.split('-')[0] === prefixo; });
+    if (todos && base !== prefixo && base.indexOf(prefixo + '-') !== 0) base = prefixo + '-' + base;
+  }
+  var id = base;
+  var n = 2;
+  while (existentes[id]) id = base + '-' + n++;
+  return id;
 }
 
 /**

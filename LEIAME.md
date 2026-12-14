@@ -62,7 +62,18 @@ No resumo, cada pessoa é o mesmo nome com o mesmo e-mail. Quem pede para outra 
 
 ## Mudar preços e produtos
 
-**Pelo painel (celular ou computador):** aba **Produtos**. Mude o preço ou desligue o que acabou e toque em **Salvar**. O site passa a usar os valores novos na hora. Pedidos que já foram feitos continuam com o preço da época.
+**Pelo painel (celular ou computador):** aba **Produtos**.
+
+- **Preço e esgotado:** mude o preço ou desligue o que acabou e toque em **Salvar**. O site passa a usar os valores novos na hora. Pedidos que já foram feitos continuam com o preço da época.
+- **Produto novo:** toque em **Novo produto** e preencha:
+  - a categoria, ou "Nova categoria…";
+  - o nome do produto, que é como ele aparece no pedido, no e-mail e na cobrança;
+  - o nome no site, opcional (por exemplo "Gorgonzola" dentro de Linguiça Vulcão);
+  - a descrição;
+  - o preço;
+  - se é vendido por unidade ou por quilo.
+
+  Toque em **Adicionar produto**. Ele entra no site na hora, já à venda, e a planilha ganha a linha sozinha.
 
 **Pela planilha**, na aba **Produtos** (também serve para produto novo):
 

@@ -32,7 +32,7 @@ rodar api-teste.js
 descer
 
 subir
-for t in api-peso.js peso.js peso2.js imp-logo.js regressao.js novos.js visor.js filtro.js cobranca.js; do rodar "$t"; done
+for t in api-peso.js peso.js peso2.js imp-logo.js novo-produto.js regressao.js novos.js visor.js filtro.js cobranca.js; do rodar "$t"; done
 descer
 
 echo

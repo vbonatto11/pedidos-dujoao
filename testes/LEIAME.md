@@ -29,7 +29,7 @@ Rotas só de teste:
 | `/__reset` | Começa do zero |
 | `/__estado` | Mostra todas as abas, as propriedades e os e-mails |
 | `/__produto?id=…&preco=…&disponivel=0` | Muda um produto como se fosse na aba Produtos |
-| `/__editar?aba=Itens&numero=0002&id=joelho-porco&coluna=Peso (kg)&valor=1.25` | Edita uma célula como se fosse à mão e dispara o `onEdit` (com `semOnEdit=1`, não dispara) |
+| `/__editar?aba=Itens&numero=0002&id=joelho-porco&coluna=Peso (kg)&valor=1.25` | Edita uma célula como se fosse à mão e dispara o `onEdit` (com `semOnEdit=1`, não dispara). Na aba Produtos, a linha é achada pelo `id` |
 | `/__email?n=1` | Mostra o e-mail número n |
 | `/__exec?f=atualizarResumo` | Roda uma função do script |
 
@@ -51,6 +51,7 @@ O `rodar.sh` sobe o simulador na porta 8790, roda cada arquivo e mostra `OK` ou 
 | `peso.js` | Campo de peso no ticket, cobrança, impressão 80/58 mm, aba Produtos |
 | `peso2.js` | Peso digitado na planilha, recargas durante gravação, Ctrl+P, script antigo |
 | `imp-logo.js` | Logo na impressão, quem pediu (mesmo e-mail com nomes diferentes), selo "kg" no site |
+| `novo-produto.js` | Produto novo pelo painel: validações, ID, posição na planilha, categoria nova, site |
 | `regressao.js` | Site: catálogo, loja fechada, esgotado, telas pequenas |
 | `novos.js` | Repetir último pedido e mensagem de cobrança |
 | `visor.js` | Foto do produto em tela cheia com zoom |

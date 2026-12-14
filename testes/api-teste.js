@@ -3,7 +3,7 @@ const post = async (o) => (await fetch(B, { method: 'POST', body: JSON.stringify
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + m); if (!c) process.exitCode = 1; };
 (async () => {
   const cat = await (await fetch(B + '?acao=catalogo')).json();
-  ok(cat.ok && cat.produtos.length === 21, 'catálogo com 21 produtos');
+  ok(cat.ok && cat.produtos.length === 19, 'catálogo com 19 produtos');
   // preço divergente
   let r = await post({ acao: 'pedido', idEnvio: 'p1', nome: 'Ana Souza', email: 'ana.souza@example.com', itens: [{ id: 'torresmo-180', qtd: 1, preco: 2500 }] });
   ok(!r.ok && r.codigo === 'preco' && Array.isArray(r.produtos), 'preço divergente devolve codigo preco + catálogo');

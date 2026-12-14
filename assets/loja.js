@@ -87,7 +87,8 @@
     BASE.produtos.forEach(function (p) { f[p.id] = { foto: p.foto || '', fotoGrande: p.fotoGrande || '', selo: p.selo || '' }; });
     return f;
   }
-  function normalizaProduto(p, catId, extra) {
+  /** selo: o do produto em catalogo.js; se não tiver, o da categoria (ex.: Vulcão = 4 un). */
+  function normalizaProduto(p, catId, extra, seloCategoria) {
     return {
       id: String(p.id),
       cat: catId,
@@ -99,14 +100,17 @@
       disponivel: p.disponivel !== false,
       foto: (extra && extra.foto) || '',
       fotoGrande: (extra && extra.fotoGrande) || '',
-      selo: (extra && extra.selo) || ''
+      selo: (extra && extra.selo) || seloCategoria || ''
     };
   }
   function catalogoLocal() {
     var extras = extrasLocais();
     return {
       categorias: BASE.categorias.map(function (c) { return Object.assign({}, c); }),
-      produtos: BASE.produtos.map(function (p) { return normalizaProduto(p, p.cat, extras[p.id]); })
+      produtos: BASE.produtos.map(function (p) {
+        var c = BASE.categorias.filter(function (x) { return x.id === p.cat; })[0];
+        return normalizaProduto(p, p.cat, extras[p.id], c && c.selo);
+      })
     };
   }
 
@@ -130,7 +134,7 @@
         porNome.set(normaliza(nomeCat), cat);
       }
       vistos.add(String(r.id));
-      produtos.push(normalizaProduto(r, cat.id, extras[r.id]));
+      produtos.push(normalizaProduto(r, cat.id, extras[r.id], cat.selo));
     });
     return produtos.length ? { categorias: cats, produtos: produtos } : null;
   }

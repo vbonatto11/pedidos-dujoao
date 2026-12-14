@@ -750,13 +750,15 @@
     var cat = estado.dados && estado.dados.catalogo;
     if (!cat) {
       caixa.innerHTML = '<p class="cartao__vazio">Para mudar os preços por aqui, atualize o script da planilha (passo a passo no LEIAME). Enquanto isso, dá para mudar na aba Produtos da planilha.</p>';
+      $('np-abrir').hidden = true;
       return;
     }
     // não apaga o que você está digitando quando os dados atualizam sozinhos
     if (!forcar && (mudancasProdutos().length || caixa.contains(document.activeElement))) return;
     var html = '';
     var atual = null;
-    cat.forEach(function (p) {
+    var ordemCat = categoriasDoCatalogo();
+    cat.slice().sort(function (a, b) { return ordemCat.indexOf(a.categoria) - ordemCat.indexOf(b.categoria); }).forEach(function (p) {
       if (p.categoria !== atual) {
         if (atual !== null) html += '</ul>';
         atual = p.categoria;
@@ -778,7 +780,14 @@
         '</li>';
     });
     caixa.innerHTML = html + '</ul>';
+    $('np-abrir').hidden = false;
     atualizarBarraProdutos();
+  }
+  /** Categorias na ordem em que aparecem na aba Produtos. */
+  function categoriasDoCatalogo() {
+    var vistas = [];
+    ((estado.dados && estado.dados.catalogo) || []).forEach(function (p) { if (vistas.indexOf(p.categoria) < 0) vistas.push(p.categoria); });
+    return vistas;
   }
   function marcarLinha(li) {
     var id = li.getAttribute('data-id');
@@ -790,6 +799,125 @@
     li.classList.toggle('produto--esgotado', !disp);
     li.querySelector('.produto__estado').textContent = disp ? 'À venda' : 'Esgotado';
   }
+  /* ---------- produto novo ---------- */
+  var NOVA_CATEGORIA = '__nova';
+  var npCurtoTocado = false;
+  var npUltimaCategoria = null;
+  var npSalvando = false;
+
+  function npCategoria() {
+    var v = $('np-categoria').value;
+    return v === NOVA_CATEGORIA ? $('np-cat-nova').value.replace(/\s+/g, ' ').trim() : v;
+  }
+  function npUnidade() { var r = document.querySelector('input[name="np-unidade"]:checked'); return r ? r.value : 'un'; }
+  function npAlerta(msg) { var a = $('np-alerta'); a.textContent = msg || ''; a.hidden = !msg; }
+  function npPreencherCategorias() {
+    var sel = $('np-categoria');
+    var cats = categoriasDoCatalogo();
+    var escolhida = sel.value && sel.value !== NOVA_CATEGORIA ? sel.value : npUltimaCategoria;
+    sel.innerHTML = cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') +
+      '<option value="' + NOVA_CATEGORIA + '">Nova categoria…</option>';
+    if (escolhida && cats.indexOf(escolhida) >= 0) sel.value = escolhida;
+    $('np-cat-nova-campo').hidden = sel.value !== NOVA_CATEGORIA;
+  }
+  /** "Linguiça Vulcão Gorgonzola" na categoria "Linguiça Vulcão" sugere o nome curto "Gorgonzola". */
+  function npSugerirCurto() {
+    if (npCurtoTocado) return;
+    var nome = $('np-nome').value.replace(/\s+/g, ' ').trim();
+    var cat = npCategoria();
+    var sugestao = '';
+    if (cat && normaliza(nome).indexOf(normaliza(cat) + ' ') === 0) sugestao = nome.slice(cat.length).trim();
+    if (sugestao) sugestao = sugestao.charAt(0).toUpperCase() + sugestao.slice(1);
+    $('np-curto').value = sugestao;
+  }
+  function npAbrir(abrir) {
+    var f = $('novo-produto');
+    f.hidden = !abrir;
+    $('np-abrir').setAttribute('aria-expanded', String(abrir));
+    if (abrir) {
+      npPreencherCategorias();
+      npAlerta('');
+      $('np-titulo').focus({ preventScroll: true });
+      f.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else {
+      $('np-abrir').focus({ preventScroll: true });
+    }
+  }
+  function npLimpar() {
+    ['np-nome', 'np-curto', 'np-detalhe', 'np-preco', 'np-cat-nova'].forEach(function (id) { $(id).value = ''; });
+    npCurtoTocado = false;
+    $('np-preco-caixa').classList.remove('produto__preco--erro');
+  }
+  function npEnviar() {
+    if (npSalvando) return;
+    var categoria = npCategoria();
+    var nome = $('np-nome').value.replace(/\s+/g, ' ').trim();
+    var curto = $('np-curto').value.replace(/\s+/g, ' ').trim();
+    var detalhe = $('np-detalhe').value.replace(/\s+/g, ' ').trim();
+    var centavos = centavosDe($('np-preco').value);
+    var unidade = npUnidade();
+    $('np-preco-caixa').classList.toggle('produto__preco--erro', isNaN(centavos) || centavos <= 0);
+    if (categoria.length < 2) { npAlerta('Escolha a categoria ou escreva o nome da categoria nova.'); ($('np-categoria').value === NOVA_CATEGORIA ? $('np-cat-nova') : $('np-categoria')).focus(); return; }
+    if (nome.length < 2) { npAlerta('Escreva o nome do produto.'); $('np-nome').focus(); return; }
+    var repetido = ((estado.dados && estado.dados.catalogo) || []).some(function (p) { return normaliza(p.nome).replace(/\s+/g, ' ').trim() === normaliza(nome); });
+    if (repetido) { npAlerta('Já existe um produto com esse nome. Para mudar o preço dele, use a lista abaixo.'); $('np-nome').focus(); return; }
+    if (isNaN(centavos) || centavos <= 0) { npAlerta('Confira o preço. Exemplo: 49,90'); $('np-preco').focus(); return; }
+    npAlerta('');
+    npSalvando = true;
+    var botao = $('np-salvar');
+    botao.disabled = true;
+    botao.textContent = 'Adicionando…';
+    inicioMutacao();
+    chamarPainel({ acao: 'novoProduto', produto: { categoria: categoria, nome: nome, curto: curto, detalhe: detalhe, preco: centavos / 100, unidade: unidade } }).then(function (r) {
+      if (!r || !r.ok) {
+        if (r && r.codigo === 'acao') throw new Error('Para adicionar produtos pelo painel, atualize o script da planilha (passo a passo no LEIAME).');
+        throw new Error((r && r.erro) || 'Não foi possível adicionar o produto.');
+      }
+      estado.dados.catalogo = r.catalogo;
+      npUltimaCategoria = categoria;
+      npLimpar();
+      npPreencherCategorias();
+      renderProdutos(true);
+      var li = $('produtos-lista').querySelector('.produto[data-id="' + cssId(r.id) + '"]');
+      if (li) { li.classList.add('produto--novo'); setTimeout(function () { li.classList.remove('produto--novo'); }, 6000); }
+      avisar(nome + ' adicionado. Já aparece no site.', 4000);
+      $('np-nome').focus();
+    }).catch(function (err) {
+      if (err && err.silencioso) return;
+      npAlerta(err && !err.codigo && err.message ? err.message : 'Não foi possível adicionar. Confira a internet e tente de novo.');
+    }).finally(function () {
+      npSalvando = false;
+      fimMutacao();
+      botao.disabled = false;
+      botao.textContent = 'Adicionar produto';
+    });
+  }
+  function ligarNovoProduto() {
+    $('np-abrir').addEventListener('click', function () { npAbrir($('novo-produto').hidden); });
+    $('np-fechar').addEventListener('click', function () { npAbrir(false); });
+    $('np-categoria').addEventListener('change', function () {
+      var nova = $('np-categoria').value === NOVA_CATEGORIA;
+      $('np-cat-nova-campo').hidden = !nova;
+      if (nova) $('np-cat-nova').focus();
+      npSugerirCurto();
+    });
+    $('np-cat-nova').addEventListener('input', npSugerirCurto);
+    $('np-nome').addEventListener('input', npSugerirCurto);
+    $('np-curto').addEventListener('input', function () { npCurtoTocado = $('np-curto').value.trim() !== ''; });
+    $('np-preco').addEventListener('input', function () { $('np-preco-caixa').classList.remove('produto__preco--erro'); });
+    $('np-preco').addEventListener('blur', function () {
+      var c = centavosDe($('np-preco').value);
+      if (!isNaN(c) && c > 0) $('np-preco').value = precoTexto(c);
+    });
+    [].forEach.call(document.querySelectorAll('input[name="np-unidade"]'), function (r) {
+      r.addEventListener('change', function () { $('np-preco-un').hidden = npUnidade() !== 'kg'; });
+    });
+    $('novo-produto').addEventListener('submit', function (e) { e.preventDefault(); npEnviar(); });
+    $('novo-produto').addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); npAbrir(false); }
+    });
+  }
+
   function ligarProdutos() {
     var caixa = $('produtos-lista');
     caixa.addEventListener('input', function (e) {
@@ -1047,6 +1175,7 @@
       });
     });
     ligarProdutos();
+    ligarNovoProduto();
     ligarImpressao();
     $('filtros').addEventListener('click', function (e) {
       var b = e.target.closest('[data-filtro]');

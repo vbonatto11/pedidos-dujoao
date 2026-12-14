@@ -947,6 +947,32 @@ h1, h2, h3, p { margin: 0; }
 .peso__falhou { color: var(--erro); font-weight: 700; }
 .peso__aviso { grid-column: 2 / -1; margin: 2px 0 4px; font-size: 13px; line-height: 1.35; color: var(--tinta-2); }
 
+/* Painel: produto novo */
+.produtos__cabeca { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
+.produtos__cabeca > div { flex: 1 1 260px; min-width: 0; }
+.produtos__novo { min-height: 46px; padding: 10px 16px; font-size: 15.5px; }
+.produtos__novo svg { width: 18px; height: 18px; }
+.novo-produto { margin: 16px 0 6px; padding: 16px 0 18px; border-top: 1.5px dashed var(--tinta-linha); border-bottom: 1.5px dashed var(--tinta-linha); }
+.novo-produto__titulo { font: 700 20px/1.2 var(--serif); color: var(--vinho); outline: none; }
+.novo-produto__sub { margin-top: 2px; font-size: 14px; color: var(--tinta-2); }
+.campo select {
+  width: 100%; min-height: 48px; padding: 10px 40px 10px 13px;
+  border: 1.5px solid var(--borda-campo); border-radius: 11px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5' fill='none' stroke='%23641312' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 18px;
+  color: var(--tinta); font: 600 16px/1.2 var(--sans);
+  -webkit-appearance: none; appearance: none;
+}
+.campo select:focus { outline: none; border-color: var(--vinho); box-shadow: 0 0 0 3px rgba(100, 19, 18, 0.16); }
+.campo__rotulo { font-size: 14.5px; font-weight: 600; }
+.novo-produto__linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 18px; }
+.novo-produto__linha .campo { flex: 0 1 220px; }
+.novo-produto__preco { display: flex; width: 100%; min-height: 48px; }
+.novo-produto__preco input { flex: 1; width: auto; min-width: 0; padding: 12px 0; text-align: left; }
+.novo-produto__unidade { flex: 1 1 240px; margin-top: 14px; }
+.novo-produto__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 12px; margin-top: 18px; }
+.novo-produto__acoes .btn--primario { min-height: 50px; }
+.produto--novo { background: var(--ambar-suave); box-shadow: inset 4px 0 0 var(--ouro); padding-left: 10px; transition: background-color .6s; }
+
 /* Impressão: lista para separar (térmica 80/58 mm ou A4) */
 .impressao { display: none; }
 @media print {

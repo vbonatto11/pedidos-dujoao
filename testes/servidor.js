@@ -90,7 +90,13 @@ function criarAmbiente() {
     constructor(nome) { this.nome = nome; this.dados = []; this.maxRows = Number(process.env.MAX_LINHAS || 1000); return encadear(this); }
     getMaxRows() { return this.maxRows; }
     getMaxColumns() { return Math.max(26, this.getLastColumn()); }
-    insertRowsAfter(apos, n) { this.maxRows += n; return this; }
+    insertRowsAfter(apos, n) {
+      // como no Google Sheets: linhas no meio empurram as de baixo
+      if (apos < this.dados.length) this.dados.splice(apos, 0, ...Array.from({ length: n }, () => []));
+      this.maxRows += n;
+      return this;
+    }
+    insertRowAfter(apos) { return this.insertRowsAfter(apos, 1); }
     getName() { return this.nome; }
     getLastRow() {
       for (let i = this.dados.length - 1; i >= 0; i--) {
@@ -206,8 +212,10 @@ http.createServer((req, res) => {
     const aba = amb.planilha.getSheetByName(u.query.aba);
     const cab = aba.dados[0];
     const ci = cab.indexOf(u.query.coluna);
-    const nc = cab.indexOf(u.query.aba === 'Itens' ? 'Nº pedido' : 'Nº');
-    const li = aba.dados.findIndex((l, k) => k > 0 && l && String(l[nc]).padStart(4, '0') === u.query.numero && (!u.query.id || l[cab.indexOf('ID produto')] === u.query.id));
+    const nc = cab.indexOf(u.query.aba === 'Itens' ? 'Nº pedido' : u.query.aba === 'Produtos' ? 'ID' : 'Nº');
+    const li = aba.dados.findIndex((l, k) => k > 0 && l && (u.query.aba === 'Produtos'
+      ? String(l[nc]) === u.query.id
+      : String(l[nc]).padStart(4, '0') === u.query.numero && (!u.query.id || l[cab.indexOf('ID produto')] === u.query.id)));
     if (ci < 0 || li < 0) { res.writeHead(404); return res.end('célula não encontrada'); }
     const v = u.query.valor === '' ? '' : (isNaN(Number(u.query.valor)) ? u.query.valor : Number(u.query.valor));
     aba.dados[li][ci] = v;

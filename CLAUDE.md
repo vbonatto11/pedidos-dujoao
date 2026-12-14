@@ -25,7 +25,7 @@ Site de pedidos coletivos e painel de controle para as vendas que o Vinicius faz
   - As respostas são `{ ok, codigo, erro, ... }`.
 - **Ações do POST:**
   - Públicas: `pedido`, `catalogo`, `entrar`.
-  - Com token do painel: `painel`, `marcar`, `loja`, `novaRodada`, `salvarProdutos`, `peso`.
+  - Com token do painel: `painel`, `marcar`, `loja`, `novaRodada`, `salvarProdutos`, `novoProduto`, `peso`.
 - **Planilha:**
   - Abas `Pedidos`, `Itens`, `Produtos` e `Resumo`.
   - As colunas são achadas pelo nome do cabeçalho (`CAMPOS` no script), e `aba_()` cria as colunas que faltarem.
@@ -42,7 +42,7 @@ Site de pedidos coletivos e painel de controle para as vendas que o Vinicius faz
 | Arquivo | O que é |
 | --- | --- |
 | `index.html`, `assets/loja.js` | Site de pedidos (carrinho, comanda, envio, visor de foto, repetir último pedido) |
-| `painel.html`, `assets/painel.js` | Painel: Tickets, Resumo (copiar, imprimir, abrir/fechar, aviso, rodada) e Produtos |
+| `painel.html`, `assets/painel.js` | Painel: Tickets, Resumo (copiar, imprimir, abrir/fechar, aviso, rodada) e Produtos (preços, à venda, produto novo) |
 | `assets/estilo.css` | Visual das duas páginas, incluindo `@media print` da impressão |
 | `assets/catalogo.js` | Catálogo de reserva e fotos (`foto` 640 px e `fotoGrande` em `.webp`) |
 | `config.js` | URL do script, WhatsApp, PIX, responsável, Instagram |
@@ -62,6 +62,12 @@ Site de pedidos coletivos e painel de controle para as vendas que o Vinicius faz
   - A coluna `Subtotal` de `Itens` guarda o valor que **já está somado** no `Total` do pedido.
   - Ao salvar um peso (`salvarPeso_`), o total troca só a diferença. Assim, um ajuste feito à mão no total continua valendo.
   - Um peso digitado direto na aba `Itens` entra no total na leitura (`lerPedidos_`). O `onEdit` (`conciliarPesos_`) acerta a planilha.
+- **Produto novo** (`novoProduto_`, botão **Novo produto** do painel):
+  - A linha entra logo depois do último produto da mesma categoria na aba `Produtos`. Categoria nova vai para o fim.
+  - Os produtos ficam agrupados na planilha, e o painel, o resumo e a impressão dependem dessa ordem.
+  - O ID sai do nome curto (ou do nome). Se a categoria tem 2 ou mais produtos e todos os IDs começam igual, o novo segue esse começo (ex.: `vulcao-gorgonzola`). ID repetido ganha `-2`, `-3`.
+  - Nome repetido (sem diferença de maiúscula, acento ou espaço) é recusado.
+  - O produto entra à venda. Ele não precisa estar em `catalogo.js`. O selo do site vem do produto ou da categoria (`selo` da categoria em `catalogo.js`; Vulcão = "4 un").
 - **Pessoa no resumo:** é o mesmo e-mail com o mesmo nome (`chaveCliente_`).
   - Dois nomes com o mesmo e-mail aparecem separados.
   - O mesmo nome com e-mails diferentes ganha o começo do e-mail entre parênteses.
@@ -82,7 +88,10 @@ Site de pedidos coletivos e painel de controle para as vendas que o Vinicius faz
   - O que foi digitado fica em `pesosEdicao` e aparece na hora (`pedidoEfetivo`).
   - O ticket em que se está digitando não é redesenhado.
   - O peso salva no `change`, no Enter ou no botão.
-- **Aba Produtos:** o que muda durante um "Salvando…" continua pendente.
+- **Aba Produtos:**
+  - O que muda durante um "Salvando…" continua pendente.
+  - A lista agrupa por categoria, na ordem da planilha.
+  - O formulário de produto novo sugere o nome curto quando o nome começa com o nome da categoria.
 - **Impressão:**
   - É montada a partir dos pedidos da tela (`montarImpressao`, `produtosDe`).
   - O botão espera o logo carregar. O Ctrl+P também imprime a lista (`beforeprint` mais a classe `imprimir-lista`).

@@ -23,6 +23,7 @@
     <symbol id="i-copiar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2A1.7 1.7 0 0 0 13.8 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></g></symbol>
     <symbol id="i-conversa" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
     <symbol id="i-imprimir" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 13.5h10v7H7z"/></g></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-busca" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></symbol>
   </svg>
 
@@ -160,10 +161,67 @@
 
       <section id="painel-produtos" role="tabpanel" aria-labelledby="aba-produtos" hidden>
         <article class="cartao papel serrilha cartao--produtos">
-          <div class="cartao__cabeca">
-            <h2 class="cartao__titulo">Preços e produtos</h2>
-            <p class="cartao__sub">Mude o preço ou desligue o que acabou e toque em Salvar. Os pedidos novos já usam os valores salvos.</p>
+          <div class="cartao__cabeca produtos__cabeca">
+            <div>
+              <h2 class="cartao__titulo">Preços e produtos</h2>
+              <p class="cartao__sub">Mude o preço ou desligue o que acabou e toque em Salvar. Os pedidos novos já usam os valores salvos.</p>
+            </div>
+            <button class="btn btn--ouro produtos__novo" type="button" id="np-abrir" aria-expanded="false" aria-controls="novo-produto">
+              <svg aria-hidden="true"><use href="#i-mais"/></svg>Novo produto
+            </button>
           </div>
+
+          <form class="novo-produto" id="novo-produto" novalidate hidden aria-labelledby="np-titulo">
+            <h3 class="novo-produto__titulo" id="np-titulo" tabindex="-1">Novo produto</h3>
+            <p class="novo-produto__sub">Ele entra no site na hora, já à venda.</p>
+
+            <div class="campo">
+              <label for="np-categoria">Categoria</label>
+              <select id="np-categoria"></select>
+            </div>
+            <div class="campo" id="np-cat-nova-campo" hidden>
+              <label for="np-cat-nova">Nome da categoria nova</label>
+              <input id="np-cat-nova" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Kits para churrasco">
+            </div>
+            <div class="campo">
+              <label for="np-nome">Nome do produto</label>
+              <input id="np-nome" type="text" maxlength="80" autocomplete="off" placeholder="Ex.: Linguiça Vulcão Gorgonzola" aria-describedby="np-nome-ajuda">
+              <p class="campo__ajuda" id="np-nome-ajuda">Aparece assim no pedido, no e-mail, na cobrança e na impressão.</p>
+            </div>
+            <div class="campo">
+              <label for="np-curto">Nome no site <span class="opcional">(opcional)</span></label>
+              <input id="np-curto" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Gorgonzola" aria-describedby="np-curto-ajuda">
+              <p class="campo__ajuda" id="np-curto-ajuda">Nome curto que aparece dentro da seção da categoria. Vazio: usa o nome do produto.</p>
+            </div>
+            <div class="campo">
+              <label for="np-detalhe">Descrição <span class="opcional">(opcional)</span></label>
+              <input id="np-detalhe" type="text" maxlength="160" autocomplete="off" placeholder="Ex.: Mussarela, palmito e gorgonzola">
+            </div>
+            <div class="novo-produto__linha">
+              <div class="campo">
+                <label for="np-preco">Preço</label>
+                <div class="produto__preco novo-produto__preco" id="np-preco-caixa">
+                  <span aria-hidden="true">R$</span>
+                  <input id="np-preco" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                  <span class="produto__un" id="np-preco-un" aria-hidden="true" hidden>/kg</span>
+                </div>
+              </div>
+              <fieldset class="opcoes novo-produto__unidade">
+                <legend class="campo__rotulo">Vendido por</legend>
+                <div class="segmentos">
+                  <label><input type="radio" name="np-unidade" value="un" checked><span>Unidade</span></label>
+                  <label><input type="radio" name="np-unidade" value="kg"><span>Quilo (pesado)</span></label>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="alerta" id="np-alerta" role="alert" hidden></div>
+            <div class="novo-produto__acoes">
+              <button class="btn btn--texto" type="button" id="np-fechar">Fechar</button>
+              <button class="btn btn--primario" type="submit" id="np-salvar">Adicionar produto</button>
+            </div>
+          </form>
+
           <div id="produtos-lista"></div>
         </article>
         <div class="produtos__barra" id="produtos-barra" hidden>
