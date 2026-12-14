@@ -77,6 +77,8 @@ var CATALOGO_INICIAL = [
   ['vulcao-cheddar', 'Linguiça Vulcão', 'Linguiça Vulcão Cheddar', 'Cheddar', 'Cheddar, azeitona, pimenta biquinho e queijo coalho', 49.9, 'un', true],
   ['vulcao-nozes', 'Linguiça Vulcão', 'Linguiça Vulcão Nozes', 'Nozes', 'Cream cheese, nozes e provolone', 49.9, 'un', true],
   ['vulcao-romeu-julieta', 'Linguiça Vulcão', 'Linguiça Vulcão Romeu e Julieta', 'Romeu e Julieta', 'Mussarela, parmesão e goiabada', 49.9, 'un', true],
+  ['vulcao-gorgonzola', 'Linguiça Vulcão', 'Linguiça Vulcão Gorgonzola', 'Gorgonzola', 'Mussarela, palmito e gorgonzola', 49.9, 'un', true],
+  ['vulcao-burrata', 'Linguiça Vulcão', 'Linguiça Vulcão Burrata', 'Burrata', 'Mussarela, alho frito, tomate seco e manjericão', 49.9, 'un', true],
   ['porchetta-400', 'Congelados', 'Porchetta 400 g', 'Porchetta', 'Peça com 400 g (R$ 75,00 o kg)', 30, 'un', true],
   ['hamburguer-provolone', 'Congelados', 'Hambúrguer suíno recheado com provolone 600 g', 'Hambúrguer suíno recheado com provolone', '600 g, 3 unidades', 22, 'un', true],
   ['codeguim-500', 'Congelados', 'Codeguim 500 g', '', '', 17, 'un', true],

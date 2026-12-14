@@ -35,6 +35,8 @@ window.CATALOGO_DUJOAO = {
     { id: 'vulcao-cheddar', cat: 'vulcao', nome: 'Linguiça Vulcão Cheddar', curto: 'Cheddar', selo: '4 un', detalhe: 'Cheddar, azeitona, pimenta biquinho e queijo coalho', preco: 49.90 },
     { id: 'vulcao-nozes', cat: 'vulcao', nome: 'Linguiça Vulcão Nozes', curto: 'Nozes', selo: '4 un', detalhe: 'Cream cheese, nozes e provolone', preco: 49.90 },
     { id: 'vulcao-romeu-julieta', cat: 'vulcao', nome: 'Linguiça Vulcão Romeu e Julieta', curto: 'Romeu e Julieta', selo: '4 un', detalhe: 'Mussarela, parmesão e goiabada', preco: 49.90 },
+    { id: 'vulcao-gorgonzola', cat: 'vulcao', nome: 'Linguiça Vulcão Gorgonzola', curto: 'Gorgonzola', selo: '4 un', detalhe: 'Mussarela, palmito e gorgonzola', preco: 49.90 },
+    { id: 'vulcao-burrata', cat: 'vulcao', nome: 'Linguiça Vulcão Burrata', curto: 'Burrata', selo: '4 un', detalhe: 'Mussarela, alho frito, tomate seco e manjericão', preco: 49.90 },
 
     { id: 'porchetta-400', cat: 'congelados', nome: 'Porchetta 400 g', curto: 'Porchetta', detalhe: 'Peça com 400 g (R$ 75,00 o kg)', preco: 30.00, foto: 'assets/img/porchetta.webp', fotoGrande: 'assets/img/porchetta-g.webp' },
     { id: 'hamburguer-provolone', cat: 'congelados', nome: 'Hambúrguer suíno recheado com provolone 600 g', curto: 'Hambúrguer suíno recheado com provolone', detalhe: '600 g, 3 unidades', preco: 22.00 },
